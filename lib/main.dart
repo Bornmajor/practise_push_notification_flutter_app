@@ -1,6 +1,13 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // On Android the settings come from google-services.json.
+  final app = await Firebase.initializeApp();
+  debugPrint('Firebase connected: ${app.options.projectId}');
+
   runApp(const MyApp());
 }
 

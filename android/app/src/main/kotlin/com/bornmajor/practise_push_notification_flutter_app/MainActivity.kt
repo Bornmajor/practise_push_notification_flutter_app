@@ -1,4 +1,4 @@
-package com.example.practise_push_notification_flutter_app
+package com.bornmajor.practise_push_notification_flutter_app
 
 import io.flutter.embedding.android.FlutterActivity
 

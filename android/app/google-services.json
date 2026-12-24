@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "737296634354",
+    "project_id": "practise-notification-app",
+    "storage_bucket": "practise-notification-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:737296634354:android:6283792fccab397cc55b6b",
+        "android_client_info": {
+          "package_name": "com.bornmajor.practise_push_notification_flutter_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSaOUNFj6erxNag4cyOKiZ7VMZXhuRiQM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
