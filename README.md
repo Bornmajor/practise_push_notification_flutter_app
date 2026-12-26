@@ -16,8 +16,8 @@ Cloud Messaging (FCM).
 | Part | Topic | Branch | Status |
 |---|---|---|---|
 | 1 | Firebase setup | `feature/firebase-setup` | Done |
-| 2 | Permission and FCM token | `feature/fcm-token` | Next |
-| 3 | Foreground, background and terminated handling | `feature/message-handling` | Planned |
+| 2 | Permission and FCM registration | `feature/fcm-token` | Done |
+| 3 | Foreground, background and terminated handling | `feature/message-handling` | Next |
 | 4 | Local notifications and channels | `feature/local-notifications` | Planned |
 | 5 | Tap navigation | `feature/notification-navigation` | Planned |
 | 6 | Small backend sender | `feature/backend-sender` | Planned |
@@ -25,7 +25,7 @@ Cloud Messaging (FCM).
 ## Part 1: Firebase setup
 
 **Goal:** connect the Android app to a Firebase project, so that later parts can
-request an FCM token and receive messages.
+register with FCM and receive messages.
 
 What was done:
 
@@ -38,7 +38,33 @@ What was done:
 
 **Result:** the app runs on a physical Android 13 phone and logs
 `Firebase connected: <project-id>`. This shows that the configuration loaded. It
-does not show that push works yet; getting a token in part 2 is the next check.
+does not show that push works yet; registering with FCM in part 2 is the next check.
+
+## Part 2: Permission and FCM registration
+
+**Goal:** ask for notification permission and get the ID that a backend uses to
+send messages to this installation.
+
+What was done:
+
+- Turned on registration by Firebase Installation ID (FID) in
+  `AndroidManifest.xml`. It replaces the deprecated `getToken()` API, which fails
+  once this setting is on.
+- Added `NotificationService`, which keeps the Firebase Messaging calls in one
+  place.
+- Added `RegistrationScreen`, which asks for permission, calls `register()` and
+  shows the ID that arrives through `onRegistered`.
+- Replaced the counter test with one that uses a fake service.
+
+What to remember:
+
+- Permission and registration are separate. An app can register without
+  permission, but it cannot show notifications.
+- The ID can change, so a production app sends it to the backend each time
+  `onRegistered` fires and removes it on logout.
+
+**Result:** on a physical Android 13 phone, permission is granted and FCM returns
+an ID. No push has been sent yet.
 
 ## Run it
 
