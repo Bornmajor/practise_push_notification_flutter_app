@@ -1,8 +1,14 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"> 
+
     <application
         android:label="practise_push_notification_flutter_app"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Turns on registration by Firebase Installation ID (FID).
+             Without it register() fails; with it getToken() fails. -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
