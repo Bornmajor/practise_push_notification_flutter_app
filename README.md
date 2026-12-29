@@ -17,8 +17,8 @@ Cloud Messaging (FCM).
 |---|---|---|---|
 | 1 | Firebase setup | `feature/firebase-setup` | Done |
 | 2 | Permission and FCM registration | `feature/fcm-token` | Done |
-| 3 | Foreground, background and terminated handling | `feature/message-handling` | Next |
-| 4 | Local notifications and channels | `feature/local-notifications` | Planned |
+| 3 | Foreground messages and local notifications | `feature/message-handling` | Done |
+| 4 | Background and terminated messages | `feature/background-handler` | Next |
 | 5 | Tap navigation | `feature/notification-navigation` | Planned |
 | 6 | Small backend sender | `feature/backend-sender` | Planned |
 
@@ -64,7 +64,35 @@ What to remember:
   `onRegistered` fires and removes it on logout.
 
 **Result:** on a physical Android 13 phone, permission is granted and FCM returns
-an ID. No push has been sent yet.
+an ID.
+
+## Part 3: Foreground messages and local notifications
+
+**Goal:** show a banner for pushes that arrive while the app is open, and let the
+app show notifications itself.
+
+Android shows a notification message by itself only when the app is in the
+background. In the foreground, the message goes to `FirebaseMessaging.onMessage`
+and the app decides what to show.
+
+What was done:
+
+- Added `flutter_local_notifications` and `LocalNotificationService`, which
+  creates a high-importance channel and listens to `onMessage`.
+- Moved the display code into `show()`, so a push and the app itself can both use
+  it. The screen has a button that shows a notification without FCM.
+- Set the same channel as Firebase's default in `AndroidManifest.xml`, for pushes
+  shown in the background.
+- Turned on core library desugaring and set `compileSdk = 37`, which version 23 of
+  the package needs.
+
+What to remember:
+
+- A push is triggered by a server. A local notification is triggered by the app
+  and needs no server or internet.
+- Once a channel exists, the user controls its importance. Changing it in code has
+  no effect on an existing channel.
+- Reusing a notification ID replaces the earlier notification.
 
 ## Run it
 
