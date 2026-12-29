@@ -3,14 +3,22 @@ import 'dart:async'; // StreamSubscription
 import 'package:firebase_messaging/firebase_messaging.dart'; // AuthorizationStatus
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; // Clipboard
+import 'package:practise_push_notification_flutter_app/local_notification_service.dart';
 import 'package:practise_push_notification_flutter_app/notification_service.dart';
 
 /// Shows the notification permission and this installation's FCM ID.
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({super.key, required this.service});
+  const RegistrationScreen({
+    super.key,
+    required this.service,
+    required this.localNotifications,
+  });
 
   /// Passed in from outside, so tests can use a fake instead of real Firebase.
   final NotificationService service;
+
+  /// Shows notifications from the app itself.
+  final LocalNotificationService localNotifications;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -115,6 +123,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 ? null
                 : () => Clipboard.setData(ClipboardData(text: fid)),
             child: const Text('Copy ID'),
+          ),
+          FilledButton(
+            // No server, FCM or internet involved.
+            onPressed: () => widget.localNotifications.show(
+              id: 1,
+              title: 'Download complete',
+              body: 'Your file is ready.',
+            ),
+            child: const Text('Show local notification'),
           ),
           // Runs the whole setup again, for example after a network error.
           TextButton(onPressed: _setUp, child: const Text('Try again')),
