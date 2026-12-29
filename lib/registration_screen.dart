@@ -128,8 +128,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             // No server, FCM or internet involved.
             onPressed: () => widget.localNotifications.show(
               id: 1,
-              title: 'Download complete',
-              body: 'Your file is ready.',
+              title: 'Order shipped',
+              body: 'Tap to see order 123.',
+              // The same data a backend would send.
+              data: {'type': 'order', 'orderId': '123'},
             ),
             child: const Text('Show local notification'),
           ),
