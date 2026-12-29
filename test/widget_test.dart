@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:practise_push_notification_flutter_app/app_router.dart';
 import 'package:practise_push_notification_flutter_app/local_notification_service.dart';
 import 'package:practise_push_notification_flutter_app/main.dart';
+import 'package:practise_push_notification_flutter_app/message_store.dart';
 import 'package:practise_push_notification_flutter_app/notification_service.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 /// Replaces the real service, so the test needs no Firebase, phone or network.
 class FakeNotificationService implements NotificationService {
@@ -55,12 +59,48 @@ MyApp buildApp({
     router: createRouter(
       service: FakeNotificationService(),
       localNotifications: localNotifications ?? FakeLocalNotificationService(),
+      messageStore: MessageStore(),
       initialLocation: initialLocation,
     ),
   );
 }
 
 void main() {
+  // Gives each test its own empty storage, kept in memory.
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
+  test('saves newest first, skips duplicates and keeps 20', () async {
+    final store = MessageStore();
+    for (var i = 1; i <= 25; i++) {
+      await store.save(id: '$i', data: {'orderId': '$i'});
+    }
+    await store.save(id: '25', data: {'orderId': '25'});
+
+    // A new object reads the same storage, like the app after a restart.
+    final messages = await MessageStore().load();
+    expect(messages.length, 20);
+    expect(messages[0]['data'], {'orderId': '25'});
+    expect(messages[1]['id'], '24');
+  });
+
+  testWidgets('shows saved messages when the app resumes', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Saved in background: 0'), findsOneWidget);
+
+    // The background handler saves while the app is not visible.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await MessageStore().save(id: 'a', data: {'orderId': '123'});
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved in background: 1'), findsOneWidget);
+    expect(find.text('{orderId: 123}'), findsOneWidget);
+  });
+
   test('only known notification data becomes a route', () {
     expect(
       routeFromNotification({'type': 'order', 'orderId': '123'}),

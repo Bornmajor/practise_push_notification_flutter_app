@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:practise_push_notification_flutter_app/local_notification_service.dart';
+import 'package:practise_push_notification_flutter_app/message_store.dart';
 import 'package:practise_push_notification_flutter_app/notification_service.dart';
 import 'package:practise_push_notification_flutter_app/order_screen.dart';
 import 'package:practise_push_notification_flutter_app/registration_screen.dart';
@@ -8,6 +9,7 @@ import 'package:practise_push_notification_flutter_app/registration_screen.dart'
 GoRouter createRouter({
   required NotificationService service,
   required LocalNotificationService localNotifications,
+  required MessageStore messageStore,
   String initialLocation = '/',
 }) {
   return GoRouter(
@@ -19,6 +21,7 @@ GoRouter createRouter({
         builder: (context, state) => RegistrationScreen(
           service: service,
           localNotifications: localNotifications,
+          messageStore: messageStore,
         ),
         routes: [
           // Nested under '/', so Back from an order goes to the home page.

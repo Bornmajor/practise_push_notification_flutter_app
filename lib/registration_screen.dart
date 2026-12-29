@@ -4,7 +4,9 @@ import 'package:firebase_messaging/firebase_messaging.dart'; // AuthorizationSta
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; // Clipboard
 import 'package:practise_push_notification_flutter_app/local_notification_service.dart';
+import 'package:practise_push_notification_flutter_app/message_store.dart';
 import 'package:practise_push_notification_flutter_app/notification_service.dart';
+import 'package:practise_push_notification_flutter_app/saved_messages.dart';
 
 /// Shows the notification permission and this installation's FCM ID.
 class RegistrationScreen extends StatefulWidget {
@@ -12,6 +14,7 @@ class RegistrationScreen extends StatefulWidget {
     super.key,
     required this.service,
     required this.localNotifications,
+    required this.messageStore,
   });
 
   /// Passed in from outside, so tests can use a fake instead of real Firebase.
@@ -19,6 +22,9 @@ class RegistrationScreen extends StatefulWidget {
 
   /// Shows notifications from the app itself.
   final LocalNotificationService localNotifications;
+
+  /// Holds the messages saved by the background handler.
+  final MessageStore messageStore;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -137,6 +143,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           ),
           // Runs the whole setup again, for example after a network error.
           TextButton(onPressed: _setUp, child: const Text('Try again')),
+          const Divider(),
+          SavedMessages(store: widget.messageStore),
         ],
       ),
     );

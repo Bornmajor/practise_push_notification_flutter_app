@@ -18,7 +18,7 @@ Cloud Messaging (FCM).
 | 1 | Firebase setup | `feature/firebase-setup` | Done |
 | 2 | Permission and FCM registration | `feature/fcm-token` | Done |
 | 3 | Foreground messages and local notifications | `feature/message-handling` | Done |
-| 4 | Background and terminated messages | `feature/background-handler` | Next |
+| 4 | Background and terminated messages | `feature/background-handler` | In progress |
 | 5 | Tap navigation | `feature/notification-navigation` | Done |
 | 6 | Small backend sender | `feature/backend-sender` | Planned |
 
@@ -93,6 +93,28 @@ What to remember:
 - Once a channel exists, the user controls its importance. Changing it in code has
   no effect on an existing channel.
 - Reusing a notification ID replaces the earlier notification.
+
+## Part 4: Background and terminated messages
+
+**Goal:** run our own code when a message arrives and the app is not open.
+
+The system shows the notification by itself. The background handler is only for
+extra work, such as saving data.
+
+What was done:
+
+- Added `onBackgroundMessage()` in `lib/main.dart`. It is a top-level function,
+  because it runs in a separate isolate.
+- Added `MessageStore`, which keeps the newest 20 messages with
+  `shared_preferences` and skips duplicates.
+- Added `SavedMessages`, which reads the storage again when the app resumes.
+
+What to remember:
+
+- The handler and the UI don't share variables, so storage connects them.
+- The storage is not encrypted. Don't keep private data in it.
+- It suits small lists. Two saves at the same moment could lose one message, so a
+  real chat app would use a database.
 
 ## Part 5: Tap navigation
 
