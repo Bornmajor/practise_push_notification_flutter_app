@@ -18,9 +18,9 @@ Cloud Messaging (FCM).
 | 1 | Firebase setup | `feature/firebase-setup` | Done |
 | 2 | Permission and FCM registration | `feature/fcm-token` | Done |
 | 3 | Foreground messages and local notifications | `feature/message-handling` | Done |
-| 4 | Background and terminated messages | `feature/background-handler` | Next |
-| 5 | Tap navigation | `feature/notification-navigation` | Planned |
-| 6 | Small backend sender | `feature/backend-sender` | Planned |
+| 4 | Background and terminated messages | `feature/background-handler` | Done |
+| 5 | Tap navigation | `feature/notification-navigation` | Done |
+| 6 | Small backend sender | `feature/backend-sender` | Next |
 
 ## Part 1: Firebase setup
 
@@ -93,6 +93,53 @@ What to remember:
 - Once a channel exists, the user controls its importance. Changing it in code has
   no effect on an existing channel.
 - Reusing a notification ID replaces the earlier notification.
+
+## Part 4: Background and terminated messages
+
+**Goal:** run our own code when a message arrives and the app is not open.
+
+The system shows the notification by itself. The background handler is only for
+extra work, such as saving data.
+
+What was done:
+
+- Added `onBackgroundMessage()` in `lib/main.dart`. It is a top-level function,
+  because it runs in a separate isolate.
+- Added `MessageStore`, which keeps the newest 20 messages with
+  `shared_preferences` and skips duplicates.
+- Added `SavedMessages`, which reads the storage again when the app resumes.
+
+What to remember:
+
+- The handler and the UI don't share variables, so storage connects them.
+- The storage is not encrypted. Don't keep private data in it.
+- It suits small lists. Two saves at the same moment could lose one message, so a
+  real chat app would use a database.
+- A force-stopped app gets no pushes until the user opens it again. Some
+  manufacturers' battery managers also stop apps in the background.
+
+**Result:** on a physical Android 13 phone, a push that arrives in the background
+is saved and listed when the app opens.
+
+## Part 5: Tap navigation
+
+**Goal:** open the right page when the user taps a notification.
+
+By default, a tap only opens the app. To open a page, the app reads the message
+data, for example `{"type": "order", "orderId": "123"}`, and turns it into a route.
+
+| App state | Where the tap arrives |
+|---|---|
+| Closed, system push | `getInitialMessage()`, used as the router's first location |
+| Closed, app's own banner | `getNotificationAppLaunchDetails()`, used the same way |
+| Background | `onMessageOpenedApp` |
+| Foreground | `onDidReceiveNotificationResponse` of the local notification |
+
+What was done:
+
+- Added `go_router`, with an order page nested under home so that Back works.
+- Added `routeFromNotification()`, which accepts only data the app knows.
+- Passed the message data through local notifications as their payload.
 
 ## Run it
 
