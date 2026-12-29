@@ -18,9 +18,9 @@ Cloud Messaging (FCM).
 | 1 | Firebase setup | `feature/firebase-setup` | Done |
 | 2 | Permission and FCM registration | `feature/fcm-token` | Done |
 | 3 | Foreground messages and local notifications | `feature/message-handling` | Done |
-| 4 | Background and terminated messages | `feature/background-handler` | In progress |
+| 4 | Background and terminated messages | `feature/background-handler` | Done |
 | 5 | Tap navigation | `feature/notification-navigation` | Done |
-| 6 | Small backend sender | `feature/backend-sender` | Planned |
+| 6 | Small backend sender | `feature/backend-sender` | Next |
 
 ## Part 1: Firebase setup
 
@@ -115,6 +115,11 @@ What to remember:
 - The storage is not encrypted. Don't keep private data in it.
 - It suits small lists. Two saves at the same moment could lose one message, so a
   real chat app would use a database.
+- A force-stopped app gets no pushes until the user opens it again. Some
+  manufacturers' battery managers also stop apps in the background.
+
+**Result:** on a physical Android 13 phone, a push that arrives in the background
+is saved and listed when the app opens.
 
 ## Part 5: Tap navigation
 
