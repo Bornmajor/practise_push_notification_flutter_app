@@ -19,7 +19,7 @@ Cloud Messaging (FCM).
 | 2 | Permission and FCM registration | `feature/fcm-token` | Done |
 | 3 | Foreground messages and local notifications | `feature/message-handling` | Done |
 | 4 | Background and terminated messages | `feature/background-handler` | Next |
-| 5 | Tap navigation | `feature/notification-navigation` | Planned |
+| 5 | Tap navigation | `feature/notification-navigation` | Done |
 | 6 | Small backend sender | `feature/backend-sender` | Planned |
 
 ## Part 1: Firebase setup
@@ -93,6 +93,26 @@ What to remember:
 - Once a channel exists, the user controls its importance. Changing it in code has
   no effect on an existing channel.
 - Reusing a notification ID replaces the earlier notification.
+
+## Part 5: Tap navigation
+
+**Goal:** open the right page when the user taps a notification.
+
+By default, a tap only opens the app. To open a page, the app reads the message
+data, for example `{"type": "order", "orderId": "123"}`, and turns it into a route.
+
+| App state | Where the tap arrives |
+|---|---|
+| Closed, system push | `getInitialMessage()`, used as the router's first location |
+| Closed, app's own banner | `getNotificationAppLaunchDetails()`, used the same way |
+| Background | `onMessageOpenedApp` |
+| Foreground | `onDidReceiveNotificationResponse` of the local notification |
+
+What was done:
+
+- Added `go_router`, with an order page nested under home so that Back works.
+- Added `routeFromNotification()`, which accepts only data the app knows.
+- Passed the message data through local notifications as their payload.
 
 ## Run it
 
